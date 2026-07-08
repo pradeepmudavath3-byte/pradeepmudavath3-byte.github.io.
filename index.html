@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory: #F7F3EE;
+    --ivory-dim: #EFE8DF;
+    --ink: #16231F;
+    --teal: #2F5D5A;
+    --teal-deep: #1D3D3A;
+    --blush: #E8B4A0;
+    --bronze: #A8763E;
+    --line: rgba(22,35,31,0.12);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--ivory);color:var(--ink);font-family:'Inter',sans-serif;overflow-x:hidden;}
+  ::selection{background:var(--blush);color:var(--ink);}
+  .mono{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:1.6rem 4rem;mix-blend-mode:difference;color:#fff;}
+  nav .logo{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:500;letter-spacing:0.01em;}
+  nav ul{display:flex;gap:2.4rem;list-style:none;}
+  nav a{color:#fff;text-decoration:none;font-size:0.85rem;letter-spacing:0.03em;}
+  @media(max-width:760px){
+    nav{padding:1.2rem 1.5rem;}
+    nav ul{gap:1.2rem;}
+    nav ul li:nth-child(2), nav ul li:nth-child(3){display:none;}
+  }
+
+  .hero{position:relative;height:100vh;min-height:640px;display:flex;align-items:center;background:linear-gradient(180deg, var(--teal-deep) 0%, var(--teal) 100%);overflow:hidden;}
+  #canvas-wrap{position:absolute;inset:0;opacity:0.9;}
+  .hero-content{position:relative;z-index:5;padding:0 4rem;max-width:640px;color:var(--ivory);}
+  .hero-eyebrow{color:var(--blush);margin-bottom:1.4rem;display:flex;align-items:center;gap:0.6rem;}
+  .hero-eyebrow::before{content:'';width:24px;height:1px;background:var(--blush);}
+  .hero h1{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.6rem, 6vw, 4.6rem);line-height:1.04;letter-spacing:-0.01em;}
+  .hero h1 em{font-style:italic;font-weight:300;color:var(--blush);}
+  .hero p{margin-top:1.6rem;font-size:1.05rem;line-height:1.6;color:rgba(247,243,238,0.8);max-width:460px;}
+  .hero-cta{margin-top:2.6rem;display:flex;gap:1rem;align-items:center;}
+  .btn{font-family:'Inter',sans-serif;font-size:0.9rem;padding:0.95rem 1.8rem;border-radius:2px;border:1px solid var(--ivory);background:var(--ivory);color:var(--teal-deep);cursor:pointer;text-decoration:none;transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease, color 0.3s ease;display:inline-block;box-shadow:0 6px 14px -6px rgba(0,0,0,0.35);}
+  .btn:hover{background:transparent;color:var(--ivory);transform:translateY(-2px);box-shadow:0 12px 22px -8px rgba(0,0,0,0.4);}
+  .btn:active{transform:translateY(0px) scale(0.97);box-shadow:0 4px 8px -4px rgba(0,0,0,0.3);}
+  .btn-ghost{background:transparent;color:var(--ivory);border:1px solid rgba(247,243,238,0.4);}
+  .btn-ghost:hover{border-color:var(--ivory);}
+
+  .scroll-cue{position:absolute;bottom:2.4rem;left:4rem;z-index:5;color:rgba(247,243,238,0.6);display:flex;align-items:center;gap:0.7rem;}
+  .scroll-cue .line{width:1px;height:34px;background:rgba(247,243,238,0.4);position:relative;overflow:hidden;}
+  .scroll-cue .line::after{content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;background:var(--blush);animation:scrollDown 2s ease-in-out infinite;}
+  @keyframes scrollDown{0%{top:-100%;} 60%{top:100%;} 100%{top:100%;}}
+  @media(max-width:760px){ .hero-content{padding:0 1.5rem;} .scroll-cue{left:1.5rem;} }
+
+  section{padding:8rem 4rem;position:relative;}
+  @media(max-width:760px){ section{padding:5rem 1.5rem;} }
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity 0.9s ease, transform 0.9s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  .philosophy{display:grid;grid-template-columns:0.9fr 1.1fr;gap:5rem;border-bottom:1px solid var(--line);}
+  @media(max-width:900px){ .philosophy{grid-template-columns:1fr;gap:2.5rem;} }
+  .philosophy h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.18;}
+  .philosophy-body p{font-size:1.05rem;line-height:1.75;color:rgba(22,35,31,0.75);margin-bottom:1.4rem;max-width:540px;}
+  .layer-stats{display:flex;gap:2.5rem;margin-top:2.5rem;flex-wrap:wrap;}
+  .layer-stat .num{font-family:'Fraunces',serif;font-size:2.2rem;color:var(--teal);}
+  .layer-stat .lbl{color:rgba(22,35,31,0.55);margin-top:0.3rem;}
+
+  .services{background:var(--ivory-dim);}
+  .services-head{max-width:600px;margin-bottom:4rem;}
+  .services-head h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.18;}
+
+  .strata{display:flex;flex-direction:column;border-top:1px solid var(--line);perspective:1200px;}
+  .stratum{display:grid;grid-template-columns:80px 1fr 1.4fr;gap:2.5rem;align-items:center;padding:2.2rem 2rem;margin:0 -2rem;border-bottom:1px solid var(--line);transition:background 0.3s ease, transform 0.35s ease, box-shadow 0.35s ease;transform-style:preserve-3d;will-change:transform;border-radius:4px;}
+  .stratum:hover{background:var(--ivory);transform:translateZ(24px) rotateX(2deg);box-shadow:0 24px 48px -20px rgba(22,35,31,0.25);z-index:2;position:relative;}
+  .stratum .idx{color:var(--bronze);}
+  .stratum .depth{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:400;}
+  .stratum .depth span{display:block;color:rgba(22,35,31,0.5);font-family:'Inter';font-size:0.95rem;font-weight:400;margin-top:0.25rem;}
+  .stratum p{color:rgba(22,35,31,0.68);line-height:1.6;font-size:0.98rem;}
+  @media(max-width:760px){ .stratum{grid-template-columns:1fr;gap:0.5rem;text-align:left;padding:1.6rem 0;} }
+
+  .physician{border-bottom:1px solid var(--line);}
+  .physician-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3.5rem;perspective:1400px;}
+  @media(max-width:900px){ .physician-grid{grid-template-columns:1fr;gap:1.6rem;} }
+  .physician-card{aspect-ratio:4/5;background:linear-gradient(155deg, var(--teal) 0%, var(--teal-deep) 100%);border-radius:2px;position:relative;overflow:hidden;display:flex;align-items:flex-end;transform-style:preserve-3d;transition:transform 0.15s ease-out, box-shadow 0.3s ease;will-change:transform;box-shadow:0 10px 30px -12px rgba(22,35,31,0.3);}
+  .physician-card:hover{box-shadow:0 34px 60px -20px rgba(22,35,31,0.45);}
+  .physician-card .grain{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%, rgba(232,180,160,0.25), transparent 60%);transform:translateZ(20px);}
+  .physician-card .tag{position:relative;z-index:2;padding:1.8rem;color:var(--ivory);transform:translateZ(40px);}
+  .physician-card .tag .mono{color:var(--blush);margin-bottom:0.4rem;display:block;}
+  .physician-card .tag h3{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:400;line-height:1.25;}
+  .physician-copy h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.2;margin-bottom:1.4rem;}
+  .physician-copy p{font-size:1.02rem;line-height:1.75;color:rgba(22,35,31,0.72);margin-bottom:1rem;max-width:560px;}
+
+  .testimonials{background:var(--teal-deep);color:var(--ivory);}
+  .testimonials h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.2vw,2.5rem);margin-bottom:3.5rem;max-width:600px;}
+  .quote-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5rem;}
+  @media(max-width:900px){.quote-grid{grid-template-columns:1fr;gap:2rem;}}
+  .quote{border-top:1px solid rgba(247,243,238,0.2);padding-top:1.6rem;}
+  .quote p{font-size:1.02rem;line-height:1.65;font-family:'Fraunces',serif;font-weight:300;font-style:italic;color:rgba(247,243,238,0.92);}
+  .quote .who{margin-top:1.2rem;color:var(--blush);}
+
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:5rem;}
+  @media(max-width:900px){.contact{grid-template-columns:1fr;gap:2.5rem;}}
+  .contact-info h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.2;margin-bottom:1.4rem;}
+  .contact-info p{font-size:1.02rem;line-height:1.7;color:rgba(22,35,31,0.72);max-width:440px;margin-bottom:2rem;}
+  .contact-detail{margin-bottom:1.2rem;}
+  .contact-detail .mono{color:var(--bronze);display:block;margin-bottom:0.3rem;}
+  .contact-detail div{font-size:1.02rem;}
+
+  form{display:flex;flex-direction:column;gap:1.3rem;}
+  .field{display:flex;flex-direction:column;gap:0.5rem;}
+  .field label{font-size:0.78rem;letter-spacing:0.04em;text-transform:uppercase;color:rgba(22,35,31,0.55);}
+  .field input, .field select, .field textarea{background:transparent;border:none;border-bottom:1px solid var(--line);padding:0.7rem 0;font-family:'Inter',sans-serif;font-size:1rem;color:var(--ink);outline:none;transition:border-color 0.3s ease;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--teal);}
+  .field textarea{resize:vertical;min-height:80px;}
+  form .btn{background:var(--teal);border-color:var(--teal);color:var(--ivory);margin-top:0.6rem;align-self:flex-start;}
+  form .btn:hover{background:transparent;color:var(--teal);}
+
+  footer{padding:3rem 4rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:0.85rem;color:rgba(22,35,31,0.5);}
+  @media(max-width:760px){ footer{flex-direction:column;gap:0.8rem;padding:2.5rem 1.5rem;text-align:center;} }
+  .eyebrow{display:flex;align-items:center;gap:0.6rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .eyebrow::before{content:'';width:24px;height:1px;background:currentColor;}
+</style>
+</head>
+<body>
+
+<!--
+  ============================================================
+  REUSABLE CLINIC TEMPLATE — HOW TO USE
+  ============================================================
+  Everything on this page is generated from the CONFIG object
+  near the top of the <script> block at the bottom of this file.
+
+  To spin up a new clinic site:
+  1. Open the <script> section, find `const CONFIG = { ... }`
+  2. Replace every field with the new clinic's real details
+     (name, doctors, services, testimonials, contact info)
+  3. Optionally change `accent` colors for a different palette
+  4. Save as a new file. That's it — layout, animation, and
+     Three.js hero all rebuild themselves from CONFIG.
+  ============================================================
+-->
+
+<nav>
+  <div class="logo" id="nav-logo"></div>
+  <ul id="nav-links"></ul>
+</nav>
+
+<section class="hero">
+  <div id="canvas-wrap"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow mono" id="hero-eyebrow"></div>
+    <h1 id="hero-title"></h1>
+    <p id="hero-sub"></p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn" id="hero-cta-primary"></a>
+      <a href="#services" class="btn btn-ghost" id="hero-cta-secondary"></a>
+    </div>
+  </div>
+  <div class="scroll-cue">
+    <div class="line"></div>
+    <span class="mono">Scroll</span>
+  </div>
+</section>
+
+<section class="philosophy" id="philosophy">
+  <div class="reveal">
+    <div class="eyebrow" id="philosophy-eyebrow" style="color:var(--bronze)"></div>
+    <h2 id="philosophy-title"></h2>
+  </div>
+  <div class="philosophy-body reveal" id="philosophy-body">
+    <div class="layer-stats" id="philosophy-stats"></div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="services-head reveal">
+    <div class="eyebrow" id="services-eyebrow" style="color:var(--bronze)"></div>
+    <h2 id="services-title"></h2>
+  </div>
+  <div class="strata" id="services-list"></div>
+</section>
+
+<section class="physician" id="physician">
+  <div class="reveal">
+    <div class="eyebrow" id="team-eyebrow" style="color:var(--bronze)"></div>
+    <h2 id="team-title" style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.8rem,3.2vw,2.5rem);"></h2>
+    <p id="team-intro" style="margin-top:1.2rem;font-size:1.02rem;line-height:1.75;color:rgba(22,35,31,0.72);max-width:560px;"></p>
+  </div>
+  <div class="physician-grid" id="team-grid"></div>
+</section>
+
+<section class="testimonials" id="reviews">
+  <div class="eyebrow" id="reviews-eyebrow" style="color:var(--blush)"></div>
+  <h2 class="reveal" id="reviews-title"></h2>
+  <div class="quote-grid" id="reviews-grid"></div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="contact-info reveal">
+    <div class="eyebrow" id="contact-eyebrow" style="color:var(--bronze)"></div>
+    <h2 id="contact-title"></h2>
+    <p id="contact-desc"></p>
+    <div id="contact-details"></div>
+  </div>
+  <form onsubmit="event.preventDefault(); this.querySelector('.btn').textContent='Request Sent'; this.querySelector('.btn').style.opacity=0.6;">
+    <div class="field"><label>Full Name</label><input type="text" required></div>
+    <div class="field"><label>Phone or Email</label><input type="text" required></div>
+    <div class="field">
+      <label id="contact-form-concern-label">Concern</label>
+      <select id="contact-form-concern"></select>
+    </div>
+    <div class="field"><label>Notes (optional)</label><textarea></textarea></div>
+    <button type="submit" class="btn" id="contact-form-submit"></button>
+  </form>
+</section>
+
+<footer>
+  <div id="footer-copyright"></div>
+  <div class="mono" id="footer-location"></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================================================================
+   CONFIG — edit everything below to reskin this template for a
+   new clinic. Nothing else in this file needs to change.
+   ================================================================ */
+const CONFIG = {
+
+  brandName: "Dermiq Skin & Hair Clinic",
+
+  nav: {
+    links: [
+      { label: "Approach",     href: "#philosophy" },
+      { label: "Treatments",   href: "#services" },
+      { label: "Our Doctors",  href: "#physician" },
+      { label: "Reviews",      href: "#reviews" },
+      { label: "Book a Visit", href: "#contact" }
+    ]
+  },
+
+  hero: {
+    eyebrow: "Hyderabad's No. 1 Skin Clinic",
+    titleMain: "Skin is a record. ",
+    titleEm: "We learn to read it.",
+    sub: "Dermiq Skin & Hair Clinic in Khajaguda combines clinical precision with unhurried attention — from anti-ageing and dermal fillers to body contouring and laser hair removal, built around your skin, not a menu.",
+    ctaPrimary: "Book a Consultation",
+    ctaSecondary: "See Treatments"
+  },
+
+  philosophy: {
+    eyebrow: "Our Approach",
+    title: "Three layers. One diagnosis.",
+    paragraphs: [
+      "Conveniently situated in the prime area of Khajaguda, Dermiq is Hyderabad's No. 1 Skin Clinic — easily accessible from Gachibowli, Madhapur, Narsingi, Kokapet, Manikonda, Nanakaramguda, and the Financial District.",
+      "Our extensive range of services, from body contouring to laser hair removal and anti-ageing, reflects a commitment to holistic wellness and personalised care. Every treatment plan starts with a real consultation, and is priced to be affordable, safe, and sustainable."
+    ],
+    stats: [
+      { num: "4.9 / 5", label: "390 reviews" },
+      { num: "No. 1",   label: "Skin clinic, Hyderabad" },
+      { num: "3",       label: "Specialist dermatologists" }
+    ]
+  },
+
+  services: {
+    eyebrow: "Treatments",
+    title: "Organized the way skin is — by depth.",
+    items: [
+      { idx: "01 / Surface", title: "Anti-Ageing Solutions", sub: "Collagen & elasticity",
+        desc: "Restore your youthful glow with advanced anti-ageing treatments. Personalized solutions to reduce wrinkles, fine lines, and dullness using safe, clinically proven technologies for smoother, firmer, radiant skin." },
+      { idx: "02 / Contour", title: "Dermal Fillers", sub: "FDA-approved",
+        desc: "Enhance your natural beauty with expert dermal filler treatments. Safe, FDA-approved fillers to smooth wrinkles, restore lost volume, and define facial contours — a refreshed, balanced appearance instantly." },
+      { idx: "03 / Body", title: "Body Contouring", sub: "Non-invasive",
+        desc: "Targeted body contouring for areas that don't respond to diet and exercise alone — safe, sustainable technologies designed around your goals, not a one-size template." },
+      { idx: "04 / Hair", title: "Laser Hair Removal & Scalp Care", sub: "Root to strand",
+        desc: "From precise laser hair removal to advanced scalp treatments that reduce hair fall and revive follicles — healthy hair starts at the roots, and so does our approach." }
+    ]
+  },
+
+  team: {
+    eyebrow: "Your Doctors",
+    title: "A team, not a single opinion.",
+    intro: "Every treatment plan at Dermiq is shaped by a team of specialists — not one doctor's schedule. Patients consistently note the same thing: nobody rushes the consultation.",
+    members: [
+      { name: "Dr. Divyasree", role: "Dermatologist" },
+      { name: "Dr. B Lakshmi Divya", role: "Dermatologist" },
+      { name: "Dr. Vijaya Deepika Narra", role: "Dermatologist" }
+    ]
+  },
+
+  reviews: {
+    eyebrow: "In Their Words",
+    title: "4.9 out of 5, from 390 reviews.",
+    items: [
+      { text: "I have been consulting with Dr. B. Lakshmi Divya — she takes the time to understand my concerns and suggests treatments that are effective and suitable for my skin. Over the past year I've seen significant improvement.",
+        who: "Jhansi Reddy, 3 months ago" },
+      { text: "Dr. Lakshmi Divya was very polite and patient while listening to my skin concerns. She explained the treatment clearly and didn't rush the consultation. The clinic is clean and well-maintained.",
+        who: "Srija G, 4 months ago" },
+      { text: "Consistently excellent — the clinic is always clean, well-maintained, and the staff are friendly and supportive. Highly recommend for anyone looking for skin or hair treatment.",
+        who: "Verified Patient" }
+    ]
+  },
+
+  contact: {
+    eyebrow: "Book a Visit",
+    title: "Let's take a closer look.",
+    desc: "Open Monday through Saturday, closed Sundays. Easily accessible from Gachibowli, Madhapur, Narsingi, Kokapet, Manikonda, Bio-diversity Park, Nanakaramguda, and the Financial District.",
+    details: [
+      { label: "Clinic", value: "1st Floor, Deva's Manor, 1-61/DM/1F,<br>Opposite Ratnadeep Supermarket,<br>Khajaguda, Telangana 500008" },
+      { label: "Phone", value: "091212 19123" },
+      { label: "Hours", value: "Mon–Sat, 10:00 AM – 7:00 PM · Closed Sunday" },
+      { label: "Good to Know", value: "Wheelchair accessible · LGBTQ+ friendly · Cards & Google Pay accepted" }
+    ],
+    formConcernLabel: "Concern",
+    formConcernOptions: [
+      "General consultation",
+      "Acne / texture",
+      "Scarring / anti-aging",
+      "Chronic condition (eczema, psoriasis, etc.)",
+      "Mole / lesion screening"
+    ],
+    formSubmitLabel: "Request Appointment"
+  },
+
+  footer: {
+    copyright: "© 2026 Dermiq Skin & Hair Clinic",
+    location: "Khajaguda, Hyderabad"
+  }
+};
+/* ============================ END CONFIG ============================ */
+
+
+/* ---- Render DOM from CONFIG ---- */
+document.getElementById('nav-logo').textContent = CONFIG.brandName.split(' ')[0];
+document.getElementById('nav-links').innerHTML = CONFIG.nav.links
+  .map(l => `<li><a href="${l.href}">${l.label}</a></li>`).join('');
+
+document.getElementById('hero-eyebrow').textContent = CONFIG.hero.eyebrow;
+document.getElementById('hero-title').innerHTML = `${CONFIG.hero.titleMain}<em>${CONFIG.hero.titleEm}</em>`;
+document.getElementById('hero-sub').textContent = CONFIG.hero.sub;
+document.getElementById('hero-cta-primary').textContent = CONFIG.hero.ctaPrimary;
+document.getElementById('hero-cta-secondary').textContent = CONFIG.hero.ctaSecondary;
+
+document.getElementById('philosophy-eyebrow').textContent = CONFIG.philosophy.eyebrow;
+document.getElementById('philosophy-title').textContent = CONFIG.philosophy.title;
+document.getElementById('philosophy-body').innerHTML =
+  CONFIG.philosophy.paragraphs.map(p => `<p>${p}</p>`).join('') +
+  `<div class="layer-stats">${CONFIG.philosophy.stats.map(s =>
+    `<div class="layer-stat"><div class="num">${s.num}</div><div class="lbl mono">${s.label}</div></div>`
+  ).join('')}</div>`;
+
+document.getElementById('services-eyebrow').textContent = CONFIG.services.eyebrow;
+document.getElementById('services-title').textContent = CONFIG.services.title;
+document.getElementById('services-list').innerHTML = CONFIG.services.items.map(s => `
+  <div class="stratum reveal">
+    <div class="idx mono">${s.idx}</div>
+    <div class="depth">${s.title}<span>${s.sub}</span></div>
+    <p>${s.desc}</p>
+  </div>`).join('');
+
+document.getElementById('team-eyebrow').textContent = CONFIG.team.eyebrow;
+document.getElementById('team-title').textContent = CONFIG.team.title;
+document.getElementById('team-intro').textContent = CONFIG.team.intro;
+document.getElementById('team-grid').innerHTML = CONFIG.team.members.map(m => `
+  <div class="physician-card reveal">
+    <div class="grain"></div>
+    <div class="tag"><span class="mono">${m.role}</span><h3>${m.name}</h3></div>
+  </div>`).join('');
+
+document.getElementById('reviews-eyebrow').textContent = CONFIG.reviews.eyebrow;
+document.getElementById('reviews-title').textContent = CONFIG.reviews.title;
+document.getElementById('reviews-grid').innerHTML = CONFIG.reviews.items.map(r => `
+  <div class="quote reveal">
+    <p>"${r.text}"</p>
+    <div class="who mono">— ${r.who}</div>
+  </div>`).join('');
+
+document.getElementById('contact-eyebrow').textContent = CONFIG.contact.eyebrow;
+document.getElementById('contact-title').textContent = CONFIG.contact.title;
+document.getElementById('contact-desc').textContent = CONFIG.contact.desc;
+document.getElementById('contact-details').innerHTML = CONFIG.contact.details.map(d => `
+  <div class="contact-detail"><span class="mono">${d.label}</span><div>${d.value}</div></div>`).join('');
+document.getElementById('contact-form-concern-label').textContent = CONFIG.contact.formConcernLabel;
+document.getElementById('contact-form-concern').innerHTML = CONFIG.contact.formConcernOptions
+  .map(o => `<option>${o}</option>`).join('');
+document.getElementById('contact-form-submit').textContent = CONFIG.contact.formSubmitLabel;
+
+document.getElementById('footer-copyright').textContent = CONFIG.footer.copyright;
+document.getElementById('footer-location').textContent = CONFIG.footer.location;
+document.title = CONFIG.brandName;
+
+/* ---- Three.js hero: layered concentric rings (generic "layers of care" motif) ---- */
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+camera.position.set(0, 0.4, 6.5);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+wrap.appendChild(renderer.domElement);
+
+const group = new THREE.Group();
+scene.add(group);
+
+const layerColors = [0xE8B4A0, 0xC98B6E, 0x8C5A3C];
+const radii = [2.1, 1.55, 1.0];
+const tubes = [0.055, 0.11, 0.16];
+
+radii.forEach((r, i) => {
+  const geo = new THREE.TorusGeometry(r, tubes[i], 24, 100);
+  const mat = new THREE.MeshStandardMaterial({ color: layerColors[i], roughness: 0.45, metalness: 0.1, transparent: true, opacity: 0.92 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.rotation.x = Math.PI / 2.4;
+  group.add(mesh);
+});
+
+const coreGeo = new THREE.SphereGeometry(0.55, 48, 48);
+const coreMat = new THREE.MeshStandardMaterial({ color: 0xF7F3EE, roughness: 0.3, metalness: 0.15 });
+const core = new THREE.Mesh(coreGeo, coreMat);
+group.add(core);
+
+const scanGeo = new THREE.SphereGeometry(0.05, 16, 16);
+const scanMat = new THREE.MeshBasicMaterial({ color: 0xE8B4A0 });
+const scanDot = new THREE.Mesh(scanGeo, scanMat);
+scene.add(scanDot);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 1.1);
+key.position.set(3, 4, 5);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xE8B4A0, 0.6);
+rim.position.set(-4, -2, -3);
+scene.add(rim);
+
+group.rotation.x = 0.15;
+group.position.x = 1.6;
+scanDot.position.x = 1.6;
+
+let t = 0, mouseX = 0, mouseY = 0;
+window.addEventListener('mousemove', (e) => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 0.4;
+  mouseY = (e.clientY / window.innerHeight - 0.5) * 0.2;
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.006;
+  group.rotation.y += 0.0032;
+  group.rotation.x = 0.15 + mouseY;
+  group.position.y = mouseY * 0.3 + Math.sin(t * 0.7) * 0.08;
+  const scanRadius = radii[0] + 0.05;
+  scanDot.position.set(1.6 + Math.cos(t * 1.4) * scanRadius, Math.sin(t * 2.1) * 0.3, Math.sin(t * 1.4) * scanRadius * 0.35);
+  core.rotation.y += 0.004;
+  renderer.render(scene, camera);
+}
+animate();
+
+function onResize() {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+}
+window.addEventListener('resize', onResize);
+
+function layoutForWidth() {
+  if (window.innerWidth < 900) { group.position.x = 0; scanDot.position.x = 0; camera.position.z = 8; }
+  else { group.position.x = 1.6; camera.position.z = 6.5; }
+}
+layoutForWidth();
+window.addEventListener('resize', layoutForWidth);
+
+/* ---- Scroll reveal ---- */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ---- 3D tilt for team cards ---- */
+document.querySelectorAll('.physician-card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `rotateY(${px * 14}deg) rotateX(${-py * 14}deg) translateZ(0)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = 'rotateY(0deg) rotateX(0deg)'; });
+});
+
+/* ---- Per-team-member rotating 3D icon ---- */
+const specialtyColors = [0xE8B4A0, 0xC98B6E, 0xA8763E];
+document.querySelectorAll('.physician-card .grain').forEach((el, i) => {
+  const w = el.clientWidth || 300, h = el.clientHeight || 375;
+  const s = new THREE.Scene();
+  const c = new THREE.PerspectiveCamera(40, w / h, 0.1, 20);
+  c.position.set(0, 0, 4.2);
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  r.setSize(w, h);
+  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  el.appendChild(r.domElement);
+  r.domElement.style.position = 'absolute';
+  r.domElement.style.inset = '0';
+
+  const geo = new THREE.IcosahedronGeometry(1.15, 1);
+  const mat = new THREE.MeshStandardMaterial({ color: specialtyColors[i % specialtyColors.length], roughness: 0.35, metalness: 0.2, flatShading: true, transparent: true, opacity: 0.85 });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(0.3, 0.2, 0);
+  s.add(mesh);
+
+  const wireGeo = new THREE.IcosahedronGeometry(1.5, 0);
+  const wireMat = new THREE.MeshBasicMaterial({ color: 0xF7F3EE, wireframe: true, transparent: true, opacity: 0.15 });
+  const wireMesh = new THREE.Mesh(wireGeo, wireMat);
+  wireMesh.position.copy(mesh.position);
+  s.add(wireMesh);
+
+  s.add(new THREE.AmbientLight(0xffffff, 0.8));
+  const dl = new THREE.DirectionalLight(0xffffff, 1);
+  dl.position.set(2, 3, 4);
+  s.add(dl);
+
+  (function loop() {
+    requestAnimationFrame(loop);
+    mesh.rotation.x += 0.004;
+    mesh.rotation.y += 0.006;
+    wireMesh.rotation.x -= 0.002;
+    wireMesh.rotation.y -= 0.003;
+    r.render(s, c);
+  })();
+
+  window.addEventListener('resize', () => {
+    const nw = el.clientWidth, nh = el.clientHeight;
+    c.aspect = nw / nh;
+    c.updateProjectionMatrix();
+    r.setSize(nw, nh);
+  });
+});
+</script>
+
+</body>
+</html>
